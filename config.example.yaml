@@ -1,0 +1,66 @@
+# Large-file ingestion - example config (offline-safe defaults
+# use echo/local so the demo runs without API keys; swap providers to go live)
+ai:
+  default_provider: openai
+  tasks:
+    trace_summary:
+      provider: ollama
+      model: llama3.1:8b
+    root_cause_analysis:
+      provider: openai
+      model: gpt-4o-mini
+    solution_recommendation:
+      provider: anthropic
+      model: claude-sonnet-4-5
+    llm_investigation:
+      provider: openai
+      model: gpt-4o-mini
+    embeddings:
+      provider: huggingface
+      model: BAAI/bge-small-en-v1.5
+      embedding_dim: 384
+    reranking:
+      provider: local
+      model: cross-encoder
+    vision_analysis:
+      provider: google
+      model: gemini-2.5-flash
+  fallback:
+    enabled: true
+    providers:
+      - ollama
+      - openai
+  retry:
+    max_attempts: 5
+    exponential_backoff: true
+    base_delay: 0.1
+
+pipeline:
+  batch_size: 50
+  data_dir: ./data
+  report_template: default
+  parser_version: "1"
+
+# Parsers: the package is format-generic. 'default: auto' samples the
+# file head and picks the best-matching registered adapter; use a name
+# to force one ('generic-transaction' or a custom registered name).
+# sensitive_fields: field names whose values are hashed in metadata and
+# masked in embedding text, whatever the format calls them.
+parsers:
+  default: auto
+  sensitive_fields: []
+  # Config-driven generic adapter: no code, just patterns. Works for
+  # any delimiter-based transaction log, and falls back to one record
+  # per line for plain line logs.
+  generic-transaction:
+    delimiter: '^---+\s*TRANSACTION\s+([A-Za-z0-9][A-Za-z0-9_-]*)\s*---+'
+    id_pattern: '(?:^|\s)(?:id|txn|transaction|order|record)[-_]?(?:id)?\s*[:=#]\s*([A-Za-z0-9][A-Za-z0-9_-]*)'
+    timestamp_pattern: '(\d{4}[-/]\d{2}[-/]\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})'
+    type_pattern: '(?:type|Txn Type|record_type|event)\s*[:=]\s*([A-Za-z][A-Za-z0-9_.-]*)'
+    header_field_pattern: '^\s*([A-Za-z][A-Za-z0-9_ .-]{0,40}?)\s*[:=]\s*(.+?)\s*$'
+    key_field_patterns: {}
+    noise_patterns: []
+    sensitive_fields: []
+    chunk_by: transaction
+    dedup: true
+    max_tokens_per_chunk: 2000

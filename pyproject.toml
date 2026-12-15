@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracelytics"
+version = "0.1.0"
+description = "Streaming ingestion and transaction-aware chunking for very large logs and semi-structured datasets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Ashish Patel"}]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+qdrant = ["qdrant-client>=1.0"]
+
+[project.scripts]
+tracelytics = "tracelytics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

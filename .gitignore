@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+
+# Local pipeline outputs and generated large-file test data
+data/
+large-file-test-data/
+large-file-test-data-384/

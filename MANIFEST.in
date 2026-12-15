@@ -1,0 +1,15 @@
+include README.md
+include LICENSE
+include CAPABILITIES.md
+include config.example.yaml
+recursive-include src *.py
+prune .pytest_cache
+prune large-file-test-data
+prune large-file-test-data-384
+prune build
+prune dist
+global-exclude __pycache__
+global-exclude *.py[cod]
+global-exclude *.db
+global-exclude *.db-wal
+global-exclude *.db-shm
